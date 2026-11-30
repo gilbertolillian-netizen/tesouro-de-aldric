@@ -60,7 +60,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <h1>O Tesouro de Aldric</h1>
 <p>Há trezentos anos, o rei Aldric, o Avarento, viu seu castelo cercado. Na última noite, mandou enterrar o Tesouro Real nas profundezas sob o pátio e selou a terra com um feitiço antigo. O reino caiu e seu nome foi esquecido, mas o ouro continuou lá embaixo.</p>
 <p>Agora a vila de Pedralta passa fome e o feitiço enfim enfraqueceu. Você é a última escavadora de uma família de caçadores de relíquias: desça por seis camadas de terra, ache o tesouro e alcance a Coroa de Aldric, escondida junto à rocha-mãe.</p>
-<p class="m">Computador: WASD anda, mouse olha, clique segura para cavar, espaço pula, E fala com o mercador, T sobe até ele e volta para a mina. A loja fica na superfície, ao lado do ponto de partida. Celular: arraste a metade esquerda para andar, a direita para olhar; use Cavar, Pular e os botões de subir e falar. O progresso é salvo sozinho.</p>
+<p class="m">Computador: WASD anda, mouse olha, clique segura para cavar, espaço pula, E fala com o mercador, T sobe até ele e volta para a mina. A loja fica na superfície, ao lado do ponto de partida. Celular: arraste a metade esquerda para andar, a direita para olhar; use Cavar, Pular e os botões de subir e falar. O progresso é salvo sozinho. Converse com o povo da vila: cada missão revela um pedaço da história.</p>
 <button id="go">Começar a cavar</button>
 </div></div>
 <div class="ov" id="end" hidden><div class="card">
@@ -79,7 +79,7 @@ const host=y=>y>=70?2:y>=56?3:y>=40?4:y>=24?5:y>=10?6:7;
 const hardOf=(id,y)=>id===8?Infinity:HB[host(y)]*(id>=10?(id===16?3:1.2):1);
 const PICKS=['Pá de madeira','Picareta de ferro','Picareta de aço','Picareta de mithril','Picareta de cristal','Picareta real'];
 const UP={
-pick:{n:'Picareta',max:5,cost:l=>[80,500,3000,12000,40000][l],d:l=>'próxima: '+PICKS[l+1]+' (cava camadas mais duras)'},
+pick:{n:'Picareta',max:5,cost:l=>[80,500,3000,12000,40000][l],req:l=>[0,3,5,8,9][l],d:l=>'próxima: '+PICKS[l+1]+' (cava camadas mais duras)'},
 spd:{n:'Cabo reforçado',max:12,cost:l=>Math.round(30*Math.pow(1.6,l)),d:()=>'cava mais rápido'},
 bag:{n:'Bolsa de couro',max:8,cost:l=>Math.round(50*Math.pow(1.9,l)),d:()=>'+20% em todos os ganhos'},
 lan:{n:'Lanterna de Aldric',max:8,cost:l=>Math.round(40*Math.pow(1.8,l)),d:()=>'mais luz e detector de tesouros'},
@@ -231,8 +231,39 @@ const Q=[
 {id:9,g:'lia',t:'Amiga dos bichos',x:'Você acaricia bichinhos? Acaricie 3 e eu te dou minhas moedinhas!',tp:'p',n:3,r:60},
 {id:10,g:'lia',t:'Domadora de floresta',x:'Agora acaricie 8 bichos, de preferência os da floresta!',tp:'p',n:8,r:200}];
 let XO=[];
-const qOf=id=>Q.find(q=>q.id===id),qNext=k=>Q.find(q=>q.g===k&&!qd.includes(q.id));
-function qCur(q){return q.tp==='o'?stat.o[q.o-10]-qbase:q.tp==='d'?stat.maxd:q.tp==='p'?stat.pet-qbase:stat.art-qbase}
+Q.length=0;Q.push(
+{id:1,g:'mar',t:'Pão e cobre',x:'Preciso de cobre para os caldeirões da padaria. Traga 8 pedaços e eu pago bem.',tp:'o',o:10,n:8,r:90,rq:[]},
+{id:2,g:'lia',t:'Amiga dos bichos',x:'Você acaricia bichinhos? Acaricie 3 e eu te dou minhas moedinhas!',tp:'p',n:3,r:60,rq:[1]},
+{id:3,g:'bet',t:'Descer até a pedra funda',x:'Preciso saber se a mina é segura. Desça até 15 m de profundidade e volte para me contar. Em troca, aviso o mercador para liberar a picareta de aço.',tp:'d',n:15,r:140,rq:[1]},
+{id:4,g:'mar',t:'Talheres de prata',x:'Agora quero prata para a mesa do jantar da vila. Traga 4 pedaços.',tp:'o',o:11,n:4,r:300,rq:[3]},
+{id:5,g:'ze',t:'Ferro e ouro',x:'Preciso de ouro para fundir ferramentas novas. Traga 3 pedaços de ouro e eu ensino ao mercador a forja do mithril.',tp:'o',o:12,n:3,r:700,rq:[3]},
+{id:6,g:'bet',t:'Reconhecer o basalto',x:'Agora vá mais fundo: 45 m, onde a pedra é negra. Quem chegar lá merece uma boa recompensa.',tp:'d',n:45,r:1200,rq:[5]},
+{id:7,g:'lia',t:'Domadora de floresta',x:'Agora acaricie 8 bichos, de preferência os da floresta!',tp:'p',n:8,r:250,rq:[6]},
+{id:8,g:'ze',t:'Brilho de rubi',x:'Quero lapidar cristal para você, mas preciso de 2 rubis para a forja.',tp:'o',o:13,n:2,r:2500,rq:[6]},
+{id:9,g:'iara',t:'Safiras do rei',x:'As safiras do rei são a chave dos meus estudos. Traga 2, e eu abro o saber da Picareta Real.',tp:'o',o:14,n:2,r:6000,rq:[8]},
+{id:10,g:'tom',t:'O aviso do viajante',x:'Preciso confirmar uma coisa. Desça até 62 m e sinta o que a terra tem a dizer.',tp:'d',n:62,r:4000,rq:[9]},
+{id:11,g:'iara',t:'O artefato perdido',x:'Para chegar à coroa, você vai precisar dos fragmentos do selo. Ache um artefato secreto na mina.',tp:'a',n:1,r:3000,rq:[10]},
+{id:12,g:'iara',t:'O Selo de Aldric',x:'Para romper o selo, reúna 3 artefatos. Quando conseguir, a coroa poderá ser tirada da rocha.',tp:'a',n:3,r:8000,rq:[11]});
+const LORE={
+1:'Dizem que Pedralta já foi um reino rico, governado por Aldric, o Avarento. Ele guardava tanto ouro que o povo passava fome olhando as muralhas do tesouro. A padaria só sobreviveu porque minha avó escondia farinha debaixo da cama.',
+2:'Sabe o que é estranho? Às vezes ouço alguém cantando debaixo da terra, bem baixinho. Os bichos também ouvem: ficam quietos quando a música começa.',
+3:'Meu avô contava do cerco: durou quarenta dias. Na última noite, o inimigo simplesmente foi embora, sem lutar. De manhã, o rei estava sozinho no pátio, rindo e chorando ao mesmo tempo.',
+4:'Na corte, Aldric mandava pôr um prato a mais na mesa, sempre vazio. Dizia que tinha uma convidada que ninguém via. Ninguém ousava perguntar quem.',
+5:'Meu bisavô forjou a coroa de Aldric. Contava que o rei exigiu um metal que não refletisse a luz, e que a coroa tinha uma inscrição por dentro, que ele jurou nunca ler em voz alta.',
+6:'Depois do cerco, o rei mandou soldados à cripta de pedra negra. Nenhum voltou. Quem ficou à porta jurou ter ouvido uma mulher cantando, e que a canção sabia o nome de cada um.',
+7:'Sonhei de novo. Uma dama sem rosto, sentada num trono de raízes. Ela disse que está esperando a coroa voltar para casa. Disse que o rei prometeu... e eu acordei.',
+8:'Li a inscrição da coroa, enfim, com o brilho do rubi: “Quem veste, paga.” Meu bisavô tinha razão em ter medo.',
+9:'Decifrei as tábuas: “Vitória em troca da coroa e de tudo o que o rei amou.” Aldric fez um pacto, e depois tentou enganá-lo.',
+10:'Meu antepassado era escriba do rei. Ele anotou tudo: a Dama do Fundo aceitou salvar o reino, e o rei, avarento até no pacto, enterrou a coroa e o tesouro para nunca pagar. A fome que Pedralta sente é a dívida cobrando juros.',
+11:'Os artefatos são pedaços do selo. Aldric os espalhou para que ninguém abrisse a cripta sozinho. Cada um carrega um brilho diferente, mas todos cantam a mesma canção.',
+12:'O selo cede. Agora a coroa pode ser tocada. Mas lembre-se: quem a segura escolhe o destino da dívida. Pense bem antes de decidir o que fazer com ela.'};
+function endScr(n){const c=$('end').firstElementChild;$('end').hidden=false;
+if(n===0)c.innerHTML='<h1>A Coroa de Aldric</h1><p>Ao tocar a coroa, o mundo silencia. Uma voz sobe das raízes, calma e antiga:</p><p><i>“Aldric me prometeu esta coroa em troca da vitória. Ele venceu... e a enterrou, para fugir da dívida. Trezentos anos de fome foram os juros.”</i></p><p>É a Dama do Fundo. Ela não exige nada: apenas espera a sua escolha.</p><div class="row2"><button data-e="1">Devolver a coroa à terra</button><button data-e="2">Vestir a coroa</button></div>';
+else if(n===1)c.innerHTML='<h1>Dívida paga</h1><p>A coroa se desfaz em pó dourado e a terra a engole. A voz some com um sorriso. O feitiço se rompe e Pedralta volta a colher, a pescar e a fazer pão. A lenda do Rei Avarento termina com uma dívida paga.</p><button data-e="n">Nova escavação</button>';
+else c.innerHTML='<h1>A nova rainha</h1><p>A coroa se ajusta à sua cabeça como se sempre tivesse sido sua. Pedralta prospera, mas à noite a Dama do Fundo ri baixinho nos seus sonhos. O pacto tem uma nova portadora.</p><button data-e="n">Nova escavação</button>'}
+$('end').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset.e;if(d==='1')endScr(1);else if(d==='2')endScr(2);else if(d==='n'){$('end').hidden=true;newGame()}});
+const qOf=id=>Q.find(q=>q.id===id),qNext=k=>Q.find(q=>q.g===k&&!qd.includes(q.id)&&(q.rq||[]).every(r=>qd.includes(r)));
+function qCur(q){return q.tp==='o'?stat.o[q.o-10]-qbase:q.tp==='d'?stat.maxd:q.tp==='p'?stat.pet-qbase:stat.art}
 function qSt(k){const a=qOf(qa);if(a&&a.g===k)return qCur(a)>=a.n?2:3;return !a&&qNext(k)?1:0}
 function lblDraw(v){const g=v.cv.getContext('2d');g.clearRect(0,0,256,64);g.fillStyle='#000a';g.fillRect(0,14,256,36);g.font='bold 20px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';const s=v.qs;g.fillStyle=s===2?'#6df08a':s===1?'#ffd23f':'#fff';g.fillText((s===1?'! ':s===2?'✓ ':'')+v.nm,128,32);v.tx.needsUpdate=true}
 function addV(k,x,z,bc,hc,s,fn){const g=person(bc,hc);g.scale.setScalar(s);g.position.set(x,SY,z);if(fn)fn(g);const cv=document.createElement('canvas');cv.width=256;cv.height=64;const tx=new THREE.CanvasTexture(cv),sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,depthWrite:false}));sp.scale.set(2.6/s,.65/s,1);sp.position.y=2.2/s;g.add(sp);WO.add(g);COL.push([x-.3,x+.3,SY,SY+1.9,z-.3,z+.3]);VL.push({k,g,x,z,nm:VN[k],cv,tx,qs:-1})}
@@ -246,10 +277,10 @@ addV('tom',-6.2,17.4,0x2e7d6b,0x6b4423,1,g=>{bx(g,.35,.45,.18,0x7a4b22,0,.8,-.25
 function xdlg(title,text,opts){XO=opts.map(o=>o[1]);shopOpen=true;document.exitPointerLock&&document.exitPointerLock();digging=false;$('shop').hidden=false;$('shopc').innerHTML='<h2>'+title+'</h2><p>'+text+'</p><div class="row2">'+opts.map((o,i)=>'<button data-x="'+i+'">'+o[0]+'</button>').join('')+'</div>'}
 const bye=()=>toggleShop(false);
 function vtalk(v){const k=v.k,a=qOf(qa),nx=qNext(k),T=VN[k];
-if(a&&a.g===k){if(qCur(a)>=a.n)xdlg(T,'Você conseguiu! Aqui está a sua recompensa. A vila agradece.',[['Receber +'+a.r,()=>{gold+=a.r;qd.push(a.id);qa=0;toast('Missão cumprida: +'+a.r);bye()}]]);else xdlg(T,a.x+' (progresso: '+qCur(a)+'/'+a.n+')',[['Vou continuar',bye]])}
+if(a&&a.g===k){if(qCur(a)>=a.n)xdlg(T,'<i>'+(LORE[a.id]||'')+'</i><br><br>Aqui está a sua recompensa. A vila agradece.',[['Receber +'+a.r,()=>{gold+=a.r;qd.push(a.id);qa=0;toast('Missão cumprida: +'+a.r);bye()}]]);else xdlg(T,a.x+' (progresso: '+qCur(a)+'/'+a.n+')',[['Vou continuar',bye]])}
 else if(a)xdlg(T,'Vejo que você está ocupada com a missão de '+VN[a.g]+'. Termine-a e depois conversamos.',[['Certo',bye]]);
 else if(nx)xdlg(T,nx.x,[['Aceitar: '+nx.t,()=>{qa=nx.id;qbase=nx.tp==='o'?stat.o[nx.o-10]:nx.tp==='p'?stat.pet:nx.tp==='a'?stat.art:0;toast('Nova missão: '+nx.t);bye()}],['Agora não',bye]]);
-else xdlg(T,CH[k],[['Até mais',bye]])}
+else xdlg(T,Q.some(q=>q.g===k&&!qd.includes(q.id))?'Ainda não é a hora. Converse com os outros moradores e volte depois.':CH[k],[['Até mais',bye]])}
 function addRes(k,x,z){const g=AT[k].mk();g.position.set(x,SY,z);WO.add(g);AC.push({k,g,x,z,y:SY,tx:x,tz:z,hx:x,hz:z,res:1,t:0,cd:0,tw:Math.random()*3,hop:0,mv:0})}
 function rabM(){const g=new THREE.Group();g.userData.lg=[];const c=0xb59a7a,w=0xf2eee6;sph(g,.15,c,0,.22,0,.9,.9,1.3);sph(g,.1,c,0,.34,.2);bx(g,.04,.2,.06,c,-.05,.52,.17).rotation.z=.15;bx(g,.04,.2,.06,c,.05,.52,.17).rotation.z=-.15;bx(g,.03,.03,.02,0x111111,-.05,.37,.29);bx(g,.03,.03,.02,0x111111,.05,.37,.29);g.userData.tl=sph(g,.06,w,0,.24,-.22);[[-.07,.1],[.07,.1],[-.07,-.1],[.07,-.1]].forEach(l=>leg(g,l[0],.12,l[1],.06,.12,c,null));g.scale.setScalar(1.4);return g}
 function foxM(){const g=new THREE.Group();g.userData.lg=[];const c=0xd9772b,w=0xf6efe4,d=0x3a2a20;sph(g,.16,c,0,.4,0,.9,.9,1.9);sph(g,.12,c,0,.5,.32);bx(g,.07,.07,.16,w,0,.46,.46);bx(g,.04,.04,.03,0x111111,0,.47,.55);cone(g,.045,.12,c,-.07,.66,.3);cone(g,.045,.12,c,.07,.66,.3);bx(g,.04,.04,.02,0x111111,-.055,.54,.42);bx(g,.04,.04,.02,0x111111,.055,.54,.42);const t=new THREE.Group();t.position.set(0,.4,-.32);bx(t,.14,.14,.4,c,0,0,-.2);bx(t,.15,.15,.14,w,0,0,-.45);g.add(t);g.userData.tl=t;[[-.07,.2],[.07,.2],[-.07,-.2],[.07,-.2]].forEach(l=>leg(g,l[0],.26,l[1],.06,.26,d,null));g.scale.setScalar(1.3);return g}
@@ -289,14 +320,14 @@ let tkey='',prog=0,lastTg='';
 function digStep(dt){const tg=aim();box.visible=!!tg&&!shopOpen;let txt='';digAct=false;
 if(tg){const[x,y,z]=tg,id=vox[idx(x,y,z)],nm=id>=10?ORE[id-10][0]:BL[id][0],need=TI[host(y)],k=tg.join();box.position.set(x+.5,y+.5,z+.5);tool=id<3?1:0;tgPos=[x+.5,y+.5,z+.5,id>=10?ORE[id-10][1]:BL[id][1]];
 if(k!==tkey){tkey=k;prog=0}
-if(id===8)txt=nm+' (indestrutível)';else if(lv.pick<need)txt=nm+' · precisa de '+PICKS[need];else{txt=nm;
+if(id===8||(id===16&&!qd.includes(12)))txt=nm+(id===8?' (indestrutível)':' · selada pelo feitiço de Aldric');else if(lv.pick<need)txt=nm+' · precisa de '+PICKS[need];else{txt=nm;
 if(digging){digAct=true;prog+=dt*(1+.45*lv.spd)*(id<3?1.8+.7*lv.sho:1)/hardOf(id,y);if(prog>=1){prog=0;breakB(x,y,z,id)}}else prog=Math.max(0,prog-dt)}}
 else{prog=0;tkey='';tgPos=null}
 if(txt!==lastTg){$('tg').textContent=txt;lastTg=txt}$('barf').style.width=(prog*100)+'%'}
 function breakB(x,y,z,id){if(x>=17&&x<=24&&z>=13&&z<=19&&y>=SY-8){toast('O chão do mercador não pode ser cavado');return}vox[idx(x,y,z)]=0;dirty=true;let g=DUST[host(y)];if(id>=10&&id<17){stat.o[id-10]++;const o=ORE[id-10];g+=o[2];toast('Achou: '+o[0]+' (+'+Math.round(o[2]*mult())+')')}
 if(id>=17){stat.art++;sk[id-17]=1;sel=id-16;applyHand();toast('Artefato secreto! Skin '+SK[sel][0]+' liberada')}
 gold+=g*mult();chips(x+.5,y+.5,z+.5,id>=10?ORE[id-10][1]:BL[id][1],10);shake=.07;
-if(id===16){done=true;document.exitPointerLock&&document.exitPointerLock();setTimeout(()=>{$('end').hidden=false},900);save()}}
+if(id===16){done=true;document.exitPointerLock&&document.exitPointerLock();setTimeout(()=>endScr(0),900);save()}}
 
 function update(dt){const sp=4.3*(1+.1*lv.bot);let fx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+mvx,fz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+mvy;const m=Math.hypot(fx,fz);moveAmt=Math.min(1,m);if(m>1){fx/=m;fz/=m}
 const c=Math.cos(yaw),s=Math.sin(yaw);vel.y=Math.max(vel.y-28*dt,-22);
@@ -328,17 +359,17 @@ ren.render(scene,cam)}
 
 const enc=a=>{let s='';for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode.apply(null,a.subarray(i,i+8192));return btoa(s)};
 const dec=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-function save(){try{localStorage.setItem('aldric_v1',JSON.stringify({g:gold,lv,w:enc(vox),p:[p.x,p.y,p.z],lm:lastMine,fl:1,sx:1,fr:1,sk,ss:sel,qa,qb:qbase,qd,st:stat}))}catch(e){}}
-function load(){try{const s=JSON.parse(localStorage.getItem('aldric_v1'));if(s&&s.w){const w=dec(s.w);if(w.length===vox.length){vox.set(w);gold=s.g;lv=Object.assign({pick:0,spd:0,bag:0,lan:0,bot:0,sho:0},s.lv);p.x=s.p[0];p.y=s.p[1];p.z=s.p[2];lastMine=s.lm||null;sk=s.sk||[0,0,0,0,0];sel=s.ss||0;qa=s.qa||0;qbase=s.qb||0;qd=s.qd||[];if(s.st&&s.st.o)stat=s.st;flatten(!s.fl);if(!s.sx)placeSecrets();if(!s.fr)flattenRing();if(hit())toSurface();dirty=true;return true}}}catch(e){}return false}
+function save(){try{localStorage.setItem('aldric_v1',JSON.stringify({g:gold,lv,w:enc(vox),p:[p.x,p.y,p.z],lm:lastMine,fl:1,sx:1,fr:1,sk,ss:sel,qa,qb:qbase,qd,qv:2,st:stat}))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem('aldric_v1'));if(s&&s.w){const w=dec(s.w);if(w.length===vox.length){vox.set(w);gold=s.g;lv=Object.assign({pick:0,spd:0,bag:0,lan:0,bot:0,sho:0},s.lv);p.x=s.p[0];p.y=s.p[1];p.z=s.p[2];lastMine=s.lm||null;sk=s.sk||[0,0,0,0,0];sel=s.ss||0;if(s.qv===2){qa=s.qa||0;qbase=s.qb||0;qd=s.qd||[]}else{qa=0;qbase=0;qd=[]}if(s.st&&s.st.o)stat=s.st;flatten(!s.fl);if(!s.sx)placeSecrets();if(!s.fr)flattenRing();if(hit())toSurface();dirty=true;return true}}}catch(e){}return false}
 function newGame(){gold=0;lv={pick:0,spd:0,bag:0,lan:0,bot:0,sho:0};done=false;lastMine=null;sk=[0,0,0,0,0];sel=0;qa=0;qbase=0;qd=[];stat={o:[0,0,0,0,0,0,0,0,0,0,0,0],pet:0,art:0,maxd:0};gen(Date.now()%1e9);flatten(true);flattenRing();toSurface();applyHand();save()}
 
 function shopRender(){let h='<h2>Mercador de Pedralta</h2><p class="m">“Ouro parado não enche barriga. O que vai levar hoje?”</p><p><b>🪙 '+Math.floor(gold)+'</b></p>';
-for(const k in UP){const u=UP[k],l=lv[k],mx=l>=u.max,c=mx?0:u.cost(l);h+='<div class="row"><div><b>'+u.n+'</b> nv '+l+'/'+u.max+'<br><span class="m">'+(mx?'nível máximo':u.d(l))+'</span></div><button data-k="'+k+'"'+(mx||gold<c?' disabled':'')+'>'+(mx?'máx.':'🪙 '+c)+'</button></div>'}
-h+='<div class="row"><div><b>Skins da picareta</b><br><span class="m">achadas em artefatos secretos</span></div></div><div class="row2">'+SK.map((s,i)=>'<button data-s="'+i+'"'+(i&&!sk[i-1]?' disabled':'')+'>'+(i&&!sk[i-1]?'???':s[0])+(sel===i?' ✓':'')+'</button>').join('')+'</div><div class="row2"><button id="nw">Novo jogo</button><button id="cl">Fechar</button></div>';$('shopc').innerHTML=h}
+for(const k in UP){const u=UP[k],l=lv[k],mx=l>=u.max,c=mx?0:u.cost(l),rq=!mx&&u.req&&u.req(l)&&!qd.includes(u.req(l));h+='<div class="row"><div><b>'+u.n+'</b> nv '+l+'/'+u.max+'<br><span class="m">'+(mx?'nível máximo':rq?'🔒 Requer a missão “'+qOf(u.req(l)).t+'”, de '+VN[qOf(u.req(l)).g]:u.d(l))+'</span></div><button data-k="'+k+'"'+(mx||rq||gold<c?' disabled':'')+'>'+(mx?'máx.':'🪙 '+c)+'</button></div>'}
+h+='<div class="row"><div><b>Skins da picareta</b><br><span class="m">achadas em artefatos secretos</span></div></div><div class="row2">'+SK.map((s,i)=>'<button data-s="'+i+'"'+(i&&!sk[i-1]?' disabled':'')+'>'+(i&&!sk[i-1]?'???':s[0])+(sel===i?' ✓':'')+'</button>').join('')+'</div><div class="row2"><button id="dr">Diário</button><button id="nw">Novo jogo</button><button id="cl">Fechar</button></div>';$('shopc').innerHTML=h}
 function toggleShop(force){if(!started||done)return;shopOpen=force!==undefined?force:!shopOpen;$('shop').hidden=!shopOpen;if(shopOpen){document.exitPointerLock&&document.exitPointerLock();digging=false;shopRender()}else save()}
 $('shopc').onclick=e=>{const b=e.target.closest('button');if(!b)return;
-if(b.dataset.k){const k=b.dataset.k,u=UP[k],c=u.cost(lv[k]);if(lv[k]<u.max&&gold>=c){gold-=c;lv[k]++;applyHand();shopRender();toast(u.n+' no nível '+lv[k])}}
-else if(b.dataset.s){sel=+b.dataset.s;applyHand();shopRender()}else if(b.dataset.d){dlgPick(+b.dataset.d)}else if(b.dataset.x){XO[+b.dataset.x]()}else if(b.id==='cl')toggleShop(false);
+if(b.dataset.k){const k=b.dataset.k,u=UP[k],c=u.cost(lv[k]);if(lv[k]<u.max&&gold>=c&&!(u.req&&u.req(lv[k])&&!qd.includes(u.req(lv[k])))){gold-=c;lv[k]++;applyHand();shopRender();toast(u.n+' no nível '+lv[k])}}
+else if(b.dataset.s){sel=+b.dataset.s;applyHand();shopRender()}else if(b.dataset.d){dlgPick(+b.dataset.d)}else if(b.dataset.x){XO[+b.dataset.x]()}else if(b.id==='dr'){xdlg('Diário de Pedralta',qd.length?qd.map(id=>'<p><b>'+qOf(id).t+'</b><br>'+(LORE[id]||'')+'</p>').join(''):'Nenhuma história descoberta ainda. Converse com o povo da vila.',[['Fechar',bye]])}else if(b.id==='cl')toggleShop(false);
 else if(b.id==='nw'){if(b.textContent==='Novo jogo')b.textContent='Apagar tudo?';else{newGame();toggleShop(false)}}};
 $('shopbtn').onclick=climb;$('btalk').onclick=interact;
 
