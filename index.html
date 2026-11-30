@@ -151,6 +151,7 @@ bx(merch,.5,.7,.35,0x5b3a8c,0,.55,0);bx(merch,.36,.34,.34,0xf0c08a,0,1.08,0);bx(
 const WO=new THREE.Group();scene.add(WO);
 const HS=[[-14,8,0xe8d9b0,0xa23b2c],[-14,24,0xd9e6f0,0x3b5f8a],[-26,15,0xf0d0c0,0x6b3a2a],[-26,31,0xe6e0a8,0x4a7a4a],[-20,-6,0xdcc9e8,0x7a3a6a]];
 const inMine=(x,z)=>x>-3&&x<W+3&&z>-3&&z<W+3,near=(x,z)=>HS.some(h=>Math.hypot(x-h[0],z-h[1])<6)||Math.hypot(x+8,z-16)<4||Math.hypot(x-50,z-10)<14;
+function fixRing(){for(let y=1;y<SY;y++)for(let i=0;i<W;i++){[[i,0],[i,W-1],[0,i],[W-1,i]].forEach(c=>{const k=idx(c[0],y,c[1]);if(!vox[k])vox[k]=host(y)})}dirty=true}
 function flattenRing(){for(let x=0;x<W;x++)for(let z=0;z<W;z++){const e=Math.min(x,z,W-1-x,W-1-z);if(e>=6)continue;let t=HT-1;while(t>0&&!vox[idx(x,t,z)])t--;const T=Math.round(SY+(t+1-SY)*e/6);for(let y=T;y<HT;y++)vox[idx(x,y,z)]=0;vox[idx(x,T-1,z)]=1;for(let y=T-8;y<T-1;y++)if(y>0&&!vox[idx(x,y,z)])vox[idx(x,y,z)]=host(y)}dirty=true}
 const rw=rng(2026),dm=new THREE.Object3D(),cc=new THREE.Color();
 const gc=document.createElement('canvas');gc.width=gc.height=64;{const q=gc.getContext('2d');q.fillStyle='#5f9140';q.fillRect(0,0,64,64);for(let i=0;i<260;i++){q.fillStyle=shd(0x5f9140,.8+Math.random()*.4);q.fillRect(Math.random()*64,Math.random()*64,1+Math.random()*2,2+Math.random()*3)}}
@@ -185,7 +186,7 @@ const sshaft=bx(sv,.06,.8,.06,0x6b4423,0,0,0),sgrip=bx(sv,.2,.05,.05,0x6b4423,0,
 const TC=[0x8a5a2b,0xb0b8c0,0x8fa4b8,0x6fd3c8,0xb06bff,0xffd23f],SK=[['Padrão',0,0],['Brasa',0xff5a1f,0x3a1a10],['Gelo',0x9fe8ff,0xdff6ff],['Neon',0x39ff88,0x222233],['Sombra',0x3a2a5a,0x111111],['Arco-íris',0xff7ad9,0x333333]];
 function applyHand(){const s=sel>0?SK[sel]:null,h=s?s[1]:TC[lv.pick],t=lv.pick;[pbar,tipL,tipR].forEach(m=>{m.material.color.set(h);m.material.emissive.set(s?(sel===2?0:h):t>=4?h:0);m.material.emissiveIntensity=.45;m.scale.y=1+.12*t});shaft.material.color.set(s?s[2]:0x6b4423);gem.visible=(!s&&t>=4)||sel===4||sel===5;gem.material.color.set(t>=5&&!s?0xfff08a:0xb06bff);band1.visible=lv.spd>=1;band2.visible=lv.spd>=6;lanG.visible=lv.lan>=1;if(lv.lan)lgl.material.color.set(new THREE.Color(0xff9a3c).lerp(new THREE.Color(0xdff8ff),(lv.lan-1)/7));const hc=s?s[1]:TC[Math.min(lv.sho,3)];sblade.material.color.set(hc);sblade.material.emissive.set(s&&sel!==2?s[1]:0);sblade.material.emissiveIntensity=.45;[sshaft,sgrip].forEach(m=>m.material.color.set(s?s[2]:0x6b4423))}
 function placeSecrets(){for(let k=0;k<5;k++){for(let n=0;n<200;n++){const x=2+Math.floor(Math.random()*28),z=2+Math.floor(Math.random()*28),y=6+Math.floor(Math.random()*62),i=idx(x,y,z);if(vox[i]>=2&&vox[i]<=7){vox[i]=17+k;break}}}dirty=true}
-const AC=[],GY=(x,z)=>{x=clamp(Math.floor(x),0,W-1);z=clamp(Math.floor(z),0,W-1);let y=HT-1;while(y>0&&!vox[idx(x,y,z)])y--;return y+1};
+const AC=[],GY=(x,z)=>{if(x<0||z<0||x>=W||z>=W)return SY;x=clamp(Math.floor(x),0,W-1);z=clamp(Math.floor(z),0,W-1);let y=HT-1;while(y>0&&!vox[idx(x,y,z)])y--;return y+1};
 function quad(col,dk,sc,chk){const g=new THREE.Group();bx(g,.28,.3,.55,col,0,.35,0);bx(g,.22,.22,.22,col,0,.55,.35);bx(g,.12,.1,.14,dk,0,.5,.5);if(!chk){bx(g,.06,.12,.06,dk,-.09,.7,.33);bx(g,.06,.12,.06,dk,.09,.7,.33)}else{bx(g,.06,.1,.12,0xe67e22,0,.55,.5);bx(g,.05,.1,.12,0xc0392b,0,.69,.36)}
 g.userData.tl=bx(g,.06,.06,.25,col,0,.46,-.38);[[-.09,.2],[.09,.2],[-.09,-.2],[.09,-.2]].forEach(l=>bx(g,.07,.2,.07,dk,l[0],.1,l[1]));g.scale.setScalar(sc);return g}
 function person(bc,hc){const g=new THREE.Group();bx(g,.45,.65,.3,bc,0,.75,0);bx(g,.36,.34,.34,0xf0c08a,0,1.25,0);bx(g,.5,.1,.5,hc,0,1.47,0);bx(g,.3,.2,.3,hc,0,1.58,0);bx(g,.16,.4,.14,0x3a3a4a,-.11,.2,0);bx(g,.16,.4,.14,0x3a3a4a,.11,.2,0);return g}
@@ -320,11 +321,11 @@ let tkey='',prog=0,lastTg='';
 function digStep(dt){const tg=aim();box.visible=!!tg&&!shopOpen;let txt='';digAct=false;
 if(tg){const[x,y,z]=tg,id=vox[idx(x,y,z)],nm=id>=10?ORE[id-10][0]:BL[id][0],need=TI[host(y)],k=tg.join();box.position.set(x+.5,y+.5,z+.5);tool=id<3?1:0;tgPos=[x+.5,y+.5,z+.5,id>=10?ORE[id-10][1]:BL[id][1]];
 if(k!==tkey){tkey=k;prog=0}
-if(id===8||(id===16&&!qd.includes(12)))txt=nm+(id===8?' (indestrutível)':' · selada pelo feitiço de Aldric');else if(lv.pick<need)txt=nm+' · precisa de '+PICKS[need];else{txt=nm;
+if(id===8||x===0||z===0||x===W-1||z===W-1||(id===16&&!qd.includes(12)))txt=nm+(id===16?' · selada pelo feitiço de Aldric':' (indestrutível)');else if(lv.pick<need)txt=nm+' · precisa de '+PICKS[need];else{txt=nm;
 if(digging){digAct=true;prog+=dt*(1+.45*lv.spd)*(id<3?1.8+.7*lv.sho:1)/hardOf(id,y);if(prog>=1){prog=0;breakB(x,y,z,id)}}else prog=Math.max(0,prog-dt)}}
 else{prog=0;tkey='';tgPos=null}
 if(txt!==lastTg){$('tg').textContent=txt;lastTg=txt}$('barf').style.width=(prog*100)+'%'}
-function breakB(x,y,z,id){if(x>=17&&x<=24&&z>=13&&z<=19&&y>=SY-8){toast('O chão do mercador não pode ser cavado');return}vox[idx(x,y,z)]=0;dirty=true;let g=DUST[host(y)];if(id>=10&&id<17){stat.o[id-10]++;const o=ORE[id-10];g+=o[2];toast('Achou: '+o[0]+' (+'+Math.round(o[2]*mult())+')')}
+function breakB(x,y,z,id){if(x===0||z===0||x===W-1||z===W-1){toast('Parede de rocha-mãe: não dá para cavar');return}if(x>=17&&x<=24&&z>=13&&z<=19&&y>=SY-8){toast('O chão do mercador não pode ser cavado');return}vox[idx(x,y,z)]=0;dirty=true;let g=DUST[host(y)];if(id>=10&&id<17){stat.o[id-10]++;const o=ORE[id-10];g+=o[2];toast('Achou: '+o[0]+' (+'+Math.round(o[2]*mult())+')')}
 if(id>=17){stat.art++;sk[id-17]=1;sel=id-16;applyHand();toast('Artefato secreto! Skin '+SK[sel][0]+' liberada')}
 gold+=g*mult();chips(x+.5,y+.5,z+.5,id>=10?ORE[id-10][1]:BL[id][1],10);shake=.07;
 if(id===16){done=true;document.exitPointerLock&&document.exitPointerLock();setTimeout(()=>endScr(0),900);save()}}
@@ -360,7 +361,7 @@ ren.render(scene,cam)}
 const enc=a=>{let s='';for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode.apply(null,a.subarray(i,i+8192));return btoa(s)};
 const dec=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 function save(){try{localStorage.setItem('aldric_v1',JSON.stringify({g:gold,lv,w:enc(vox),p:[p.x,p.y,p.z],lm:lastMine,fl:1,sx:1,fr:1,sk,ss:sel,qa,qb:qbase,qd,qv:2,st:stat}))}catch(e){}}
-function load(){try{const s=JSON.parse(localStorage.getItem('aldric_v1'));if(s&&s.w){const w=dec(s.w);if(w.length===vox.length){vox.set(w);gold=s.g;lv=Object.assign({pick:0,spd:0,bag:0,lan:0,bot:0,sho:0},s.lv);p.x=s.p[0];p.y=s.p[1];p.z=s.p[2];lastMine=s.lm||null;sk=s.sk||[0,0,0,0,0];sel=s.ss||0;if(s.qv===2){qa=s.qa||0;qbase=s.qb||0;qd=s.qd||[]}else{qa=0;qbase=0;qd=[]}if(s.st&&s.st.o)stat=s.st;flatten(!s.fl);if(!s.sx)placeSecrets();if(!s.fr)flattenRing();if(hit())toSurface();dirty=true;return true}}}catch(e){}return false}
+function load(){try{const s=JSON.parse(localStorage.getItem('aldric_v1'));if(s&&s.w){const w=dec(s.w);if(w.length===vox.length){vox.set(w);gold=s.g;lv=Object.assign({pick:0,spd:0,bag:0,lan:0,bot:0,sho:0},s.lv);p.x=s.p[0];p.y=s.p[1];p.z=s.p[2];lastMine=s.lm||null;sk=s.sk||[0,0,0,0,0];sel=s.ss||0;if(s.qv===2){qa=s.qa||0;qbase=s.qb||0;qd=s.qd||[]}else{qa=0;qbase=0;qd=[]}if(s.st&&s.st.o)stat=s.st;flatten(!s.fl);if(!s.sx)placeSecrets();if(!s.fr)flattenRing();fixRing();if(hit())toSurface();dirty=true;return true}}}catch(e){}return false}
 function newGame(){gold=0;lv={pick:0,spd:0,bag:0,lan:0,bot:0,sho:0};done=false;lastMine=null;sk=[0,0,0,0,0];sel=0;qa=0;qbase=0;qd=[];stat={o:[0,0,0,0,0,0,0,0,0,0,0,0],pet:0,art:0,maxd:0};gen(Date.now()%1e9);flatten(true);flattenRing();toSurface();applyHand();save()}
 
 function shopRender(){let h='<h2>Mercador de Pedralta</h2><p class="m">“Ouro parado não enche barriga. O que vai levar hoje?”</p><p><b>🪙 '+Math.floor(gold)+'</b></p>';
